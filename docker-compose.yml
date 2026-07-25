@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: microservice_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    container_name: fastapi_app
+    command: uvicorn main:app --host 0.0.0.0 --port 8600 --reload
+    volumes:
+      - .:/app
+    ports:
+      - "8600:8600"
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/microservice_db
+      - AUTH0_DOMAIN=https://dev-3b1e524mnvfuglrc.us.auth0.com
+      - AUTH0_API_AUDIENCE=https://apiproject.api
+      - AUTH0_ALGORITHMS=RS256
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
+  
